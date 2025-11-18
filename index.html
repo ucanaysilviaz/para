@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Paramos?</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 0; }
+    header { background: #333; color: #fff; padding: 1rem; text-align: center; }
+    h1 { margin: 0; font-size: 1.8rem; }
+    p.subtitle { margin: 0.2rem 0 0; font-size: 1rem; color: #ccc; }
+    #map { height: 80vh; width: 100%; }
+    .form-container {
+      padding: 1rem;
+      background: #f5f5f5;
+    }
+    label, select, textarea, button {
+      display: block;
+      margin: 0.5rem 0;
+      width: 100%;
+    }
+    button { padding: 0.5rem; background: #333; color: white; border: none; cursor: pointer; }
+    .legend { padding: 0.5rem; background: white; position: absolute; bottom: 10px; left: 10px; z-index: 1000; font-size: 0.9rem; border-radius: 4px; box-shadow: 0 0 5px rgba(0,0,0,0.3); }
+    .legend div { margin-bottom: 4px; }
+    .dot { height: 10px; width: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>¿Paramos?</h1>
+    <p class="subtitle">Un mapa que rastrea formas de parar en Madrid</p>
+  </header>
+
+  <div id="map"></div>
+
+  <div class="form-container">
+    <h3>➕ Añadir un punto de pausa</h3>
+    <label for="category">Categoría:</label>
+    <select id="category">
+      <option value="green">🟢 Dónde me gusta parar</option>
+      <option value="yellow">🟡 Dónde improviso parar</option>
+      <option value="red">🔴 Dónde no se puede parar</option>
+    </select>
+
+    <label for="notes">Comentario (opcional):</label>
+    <textarea id="notes" rows="3"></textarea>
+
+    <button onclick="addMarker()">➕ Añadir marcador en el centro del mapa</button>
+  </div>
+
+  <div class="legend">
+    <div><span class="dot" style="background: green;"></span> Dónde me gusta parar</div>
+    <div><span class="dot" style="background: gold;"></span> Dónde improviso parar</div>
+    <div><span class="dot" style="background: red;"></span> Dónde no se puede parar</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([40.4168, -3.7038], 13); // Madrid
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    function getColor(category) {
+      return category === 'green' ? 'green' : category === 'yellow' ? 'gold' : 'red';
+    }
+
+    function addMarker() {
+      const category = document.getElementById('category').value;
+      const notes = document.getElementById('notes').value;
+      const center = map.getCenter();
+
+      const marker = L.circleMarker(center, {
+        radius: 8,
+        fillColor: getColor(category),
+        color: '#000',
+        weight: 1,
+        opacity: 1,
+        fillOpacity: 0.8
+      }).addTo(map);
+
+      const label = category === 'green' ? '🟢 Me gusta parar aquí' :
+                    category === 'yellow' ? '🟡 A veces paro aquí' :
+                    '🔴 No se puede parar aquí';
+
+      marker.bindPopup(`<b>${label}</b><br>${notes}`);
+    }
+  </script>
+</body>
+</html>
